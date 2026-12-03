@@ -554,7 +554,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     // Chat với AI
     private val _chatMessages = MutableStateFlow<List<ChatMessage>>(listOf(
-        ChatMessage("Xin chào! Tôi là Bác sĩ Trợ lý AI của HealthMate. " +
+        ChatMessage("Xin chào! Tôi là Bác sĩ Trợ lý AI của HeartMate. " +
                 "Tôi có thể giúp gì cho bạn về dinh dưỡng, tập luyện hoặc sức khỏe thể chất hôm nay?",
             false)
     ))
@@ -568,7 +568,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         modelName = "gemini-2.5-flash",
         apiKey = BuildConfig.GEMINI_API_KEY,
         systemInstruction = content {
-            text("Bạn là chuyên gia y tế của HealthMate. Chỉ trả lời câu hỏi về y tế, thể hình, dinh dưỡng. Từ chối mọi chủ đề khác.")
+            text("Bạn là chuyên gia y tế của HeartMate. Chỉ trả lời câu hỏi về y tế, thể hình, dinh dưỡng. Từ chối mọi chủ đề khác.")
         }
     )
 

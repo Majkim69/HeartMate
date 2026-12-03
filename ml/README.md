@@ -1,6 +1,6 @@
 # ML — Dự đoán nguy cơ bệnh tim mạch
 
-Phần học máy của HealthMate (Đồ án cơ sở 4). Mô hình huấn luyện ở đây được xuất sang
+Phần học máy của HeartMate (Đồ án cơ sở 4). Mô hình huấn luyện ở đây được xuất sang
 TensorFlow Lite và chạy trực tiếp trên điện thoại trong màn hình **Sức khỏe tim mạch**.
 
 | Đường dẫn | Nội dung |
