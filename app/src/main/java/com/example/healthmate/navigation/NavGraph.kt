@@ -275,7 +275,7 @@ fun AppNavGraph(
                         exerciseId = exerciseId,
                         name = exerciseName,
                         calories = actualCalories,
-                        durationMin = activeWorkoutViewModel.getDurationMin()
+                        durationMin = activeWorkoutViewModel.getActualDurationMin()
                     )
                     navController.popBackStack()
                 }
