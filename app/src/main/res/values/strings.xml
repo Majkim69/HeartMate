@@ -38,6 +38,8 @@
     <string name="home_calories">Calo đã đốt</string>
     <string name="home_steps">Bước chân</string>
     <string name="home_heart_rate">Nhịp tim</string>
+    <string name="home_heart_check_title">Dự đoán bệnh tim mạch</string>
+    <string name="home_heart_check_subtitle">AI đánh giá nguy cơ tim mạch của bạn</string>
     <string name="home_water">Nước (ly)</string>
     <string name="home_streak">🔥 Chuỗi ngày: %d ngày</string>
     <string name="home_quick_workout">Bài tập nhanh</string>

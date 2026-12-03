@@ -15,11 +15,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Star
@@ -50,6 +53,7 @@ import com.example.healthmate.ui.components.BubblyCard
 import com.example.healthmate.ui.components.HomeStreakAnimation
 import com.example.healthmate.ui.theme.AmberAccent
 import com.example.healthmate.ui.theme.CoralAccent
+import com.example.healthmate.ui.theme.CoralDark
 import com.example.healthmate.ui.theme.MintGreen
 import com.example.healthmate.ui.theme.MintGreenLight
 import com.example.healthmate.ui.theme.OceanBlue
@@ -59,7 +63,8 @@ import com.example.healthmate.ui.theme.OceanBlueLight
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
-    onQuickWorkout: (Int) -> Unit = {}
+    onQuickWorkout: (Int) -> Unit = {},
+    onOpenHeartCheck: () -> Unit = {}
 ) {
     val steps by viewModel.steps.collectAsStateWithLifecycle()
     val advice by viewModel.advice.collectAsStateWithLifecycle()
@@ -240,6 +245,52 @@ fun HomeScreen(
                     fontWeight = FontWeight.Medium,
                     fontSize = 15.sp,
                     lineHeight = 22.sp
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        /* ── Heart disease risk prediction entry (ML) ──────────────── */
+        BubblyCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOpenHeartCheck),
+            surfaceColor = CoralAccent,
+            shadowColor = CoralDark,
+            cornerRadius = 20.dp,
+            shadowHeight = 5.dp
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.MonitorHeart,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(36.dp)
+                )
+                Spacer(modifier = Modifier.width(14.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.home_heart_check_title),
+                        color = Color.White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                    Text(
+                        text = stringResource(R.string.home_heart_check_subtitle),
+                        color = Color.White.copy(alpha = 0.9f),
+                        fontSize = 13.sp
+                    )
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = Color.White
                 )
             }
         }
