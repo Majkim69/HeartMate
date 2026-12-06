@@ -19,6 +19,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "HealthMate"
+rootProject.name = "HeartMate"
 include(":app")
  

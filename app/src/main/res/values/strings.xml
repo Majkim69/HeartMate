@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">HealthMate</string>
+    <string name="app_name">HeartMate</string>
 
     <!-- ═══ Bottom Navigation ═══ -->
     <string name="nav_home">Trang chủ</string>
@@ -8,7 +8,7 @@
     <string name="nav_profile">Hồ sơ</string>
 
     <!-- ═══ Login Screen ═══ -->
-    <string name="login_title">HealthMate</string>
+    <string name="login_title">HeartMate</string>
     <string name="login_email_hint">Email của bạn</string>
     <string name="login_password_hint">Mật khẩu</string>
     <string name="login_forgot_password">Quên mật khẩu?</string>
@@ -38,6 +38,8 @@
     <string name="home_calories">Calo đã đốt</string>
     <string name="home_steps">Bước chân</string>
     <string name="home_heart_rate">Nhịp tim</string>
+    <string name="home_heart_check_title">Dự đoán bệnh tim mạch</string>
+    <string name="home_heart_check_subtitle">AI đánh giá nguy cơ tim mạch của bạn</string>
     <string name="home_water">Nước (ly)</string>
     <string name="home_streak">🔥 Chuỗi ngày: %d ngày</string>
     <string name="home_quick_workout">Bài tập nhanh</string>
@@ -96,7 +98,7 @@
     <string name="profile_language">Ngôn ngữ</string>
     <string name="profile_theme">Giao diện</string>
     <string name="profile_help">Cần giúp đỡ? 🤔</string>
-    <string name="profile_about">Về HealthMate</string>
+    <string name="profile_about">Về HeartMate</string>
     <string name="profile_body_stats">Chỉ số cơ thể 📏</string>
     <string name="profile_save">Lưu ✅</string>
     <string name="profile_logout">Đăng xuất 👋</string>
@@ -115,7 +117,7 @@
 
     <!-- ═══ Register Screen ═══ -->
     <string name="register_title">Tạo tài khoản mới 🎉</string>
-    <string name="register_subtitle">Bắt đầu hành trình khỏe đẹp cùng HealthMate!</string>
+    <string name="register_subtitle">Bắt đầu hành trình khỏe đẹp cùng HeartMate!</string>
     <string name="register_name_hint">Họ và tên</string>
     <string name="register_email_hint">Email của bạn</string>
     <string name="register_password_hint">Mật khẩu</string>

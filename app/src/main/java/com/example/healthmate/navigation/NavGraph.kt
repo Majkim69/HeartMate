@@ -34,6 +34,7 @@ import androidx.navigation.compose.composable
 import com.example.healthmate.screens.activeworkout.ActiveWorkoutScreen
 import com.example.healthmate.screens.activeworkout.ActiveWorkoutViewModel
 import com.example.healthmate.screens.admin.AdminScreen
+import com.example.healthmate.screens.heart.HeartCheckScreen
 import com.example.healthmate.screens.home.HomeScreen
 import com.example.healthmate.screens.home.HomeViewModel
 import com.example.healthmate.screens.login.LoginScreen
@@ -214,7 +215,19 @@ fun AppNavGraph(
                         launchSingleTop = true
                         restoreState = true
                     }
-                }
+                },
+                onOpenHeartCheck = { navController.navigate(Screen.HeartCheck.route) }
+            )
+        }
+
+        /* ── Heart disease prediction (ML) ─────────────────────────── */
+        composable(Screen.HeartCheck.route) {
+            val height by homeViewModel.heightCm.collectAsStateWithLifecycle()
+            val weight by homeViewModel.weightKg.collectAsStateWithLifecycle()
+            HeartCheckScreen(
+                heightCm = height,
+                weightKg = weight,
+                onBack = { navController.popBackStack() }
             )
         }
 

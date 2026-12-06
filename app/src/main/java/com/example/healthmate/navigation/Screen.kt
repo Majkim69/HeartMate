@@ -23,6 +23,7 @@ sealed class Screen(val route: String) {
     data object Onboarding : Screen("onboarding")
     data object ActiveWorkout : Screen("active_workout/{exerciseName}/{durationMin}/{calories}/{exerciseId}")
     data object Admin : Screen("admin")
+    data object HeartCheck : Screen("heart_check")
 
     /* ── Bottom-nav destinations ──────────────────────────────────── */
     data object Home : Screen("home"), BottomNavItem {

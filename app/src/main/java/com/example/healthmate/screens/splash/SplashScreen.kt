@@ -33,7 +33,7 @@ fun SplashScreen() {
             )
             Spacer(modifier = Modifier.height(24.dp))
             Text(
-                text = "HealthMate",
+                text = "HeartMate",
                 color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
                 fontSize = 28.sp
