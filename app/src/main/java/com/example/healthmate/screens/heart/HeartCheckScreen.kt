@@ -48,6 +48,10 @@ import com.example.healthmate.ai.HeartPrediction
 import com.example.healthmate.ai.HeartRiskLevel
 import com.example.healthmate.ui.components.BubblyButton
 import com.example.healthmate.ui.components.BubblyCard
+import com.example.healthmate.ui.components.ChartSeries
+import com.example.healthmate.ui.components.ChartThreshold
+import com.example.healthmate.ui.components.TrendChart
+import kotlin.math.roundToInt
 import com.example.healthmate.ui.theme.AmberAccent
 import com.example.healthmate.ui.theme.CardShadow
 import com.example.healthmate.ui.theme.CoralAccent
@@ -163,12 +167,17 @@ fun HeartCheckScreen(
             leadingIcon = Icons.Default.Favorite
         )
 
+        if (history.size >= 2) {
+            Spacer(Modifier.height(24.dp))
+            RiskTrendCard(history)
+        }
+
         if (history.isNotEmpty()) {
             Spacer(Modifier.height(24.dp))
             Text("Lịch sử kiểm tra", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(8.dp))
             val fmt = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-            history.forEach { r ->
+            history.take(10).forEach { r ->
                 val level = com.example.healthmate.ai.HeartDiseasePredictor.levelOf(r.probability)
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
@@ -191,6 +200,44 @@ fun HeartCheckScreen(
             color = TextSecondary, fontSize = 12.sp, lineHeight = 17.sp
         )
         Spacer(Modifier.height(32.dp))
+    }
+}
+
+/** Biểu đồ nguy cơ (%) qua các lần kiểm tra, kèm so sánh lần đầu và lần gần nhất. */
+@Composable
+private fun RiskTrendCard(history: List<HeartCheckRecord>) {
+    val chrono = history.reversed()   // history: mới nhất trước
+    val first = chrono.first().probability
+    val last = chrono.last().probability
+    val diff = ((last - first) * 100).roundToInt()
+    BubblyCard(modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("Xu hướng nguy cơ", fontWeight = FontWeight.Bold)
+            Text(
+                when {
+                    diff <= -3 -> "Giảm ${-diff} điểm % so với lần đầu (${chrono.size} lần kiểm tra) — đang tiến bộ!"
+                    diff >= 3 -> "Tăng $diff điểm % so với lần đầu (${chrono.size} lần kiểm tra) — cần chú ý."
+                    else -> "Ổn định qua ${chrono.size} lần kiểm tra."
+                },
+                fontSize = 13.sp,
+                color = when {
+                    diff <= -3 -> MintGreenDark
+                    diff >= 3 -> CoralDark
+                    else -> TextSecondary
+                }
+            )
+            Spacer(Modifier.height(12.dp))
+            TrendChart(
+                timestamps = chrono.map { it.timestamp },
+                series = listOf(ChartSeries(chrono.map { it.probability * 100f }, CoralAccent)),
+                yMin = 0f,
+                yMax = 100f,
+                thresholds = listOf(
+                    ChartThreshold(60f, "cao 60%", CoralDark),
+                    ChartThreshold(35f, "TB 35%", AmberAccent)
+                )
+            )
+        }
     }
 }
 

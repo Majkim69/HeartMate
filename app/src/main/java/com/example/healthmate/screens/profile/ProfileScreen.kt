@@ -93,6 +93,7 @@ import com.example.healthmate.ui.theme.MintGreen
 import com.example.healthmate.ui.theme.MintGreenDark
 import com.example.healthmate.ui.theme.MintGreenLight
 import com.example.healthmate.ui.theme.OceanBlue
+import com.example.healthmate.ui.theme.TextSecondary
 import com.example.healthmate.ui.theme.OceanBlueDark
 import com.example.healthmate.ui.theme.OceanBlueLight
 import kotlinx.coroutines.delay
@@ -995,6 +996,8 @@ private fun NotificationDialog(onDismiss: () -> Unit) {
 
     var workoutReminder by remember { mutableStateOf(sharedPrefs.getBoolean("workout_remind", false)) }
     var waterReminder by remember { mutableStateOf(sharedPrefs.getBoolean("water_remind", false)) }
+    var bpReminder by remember { mutableStateOf(HeartReminders.load(context, HeartReminders.TYPE_BP)) }
+    var medicineReminder by remember { mutableStateOf(HeartReminders.load(context, HeartReminders.TYPE_MEDICINE)) }
 
     // Xin quyeen thong bao
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -1003,6 +1006,14 @@ private fun NotificationDialog(onDismiss: () -> Unit) {
         if (!isGranted) {
             workoutReminder = false
             waterReminder = false
+            if (bpReminder.enabled) {
+                bpReminder = bpReminder.copy(enabled = false)
+                HeartReminders.save(context, HeartReminders.TYPE_BP, bpReminder)
+            }
+            if (medicineReminder.enabled) {
+                medicineReminder = medicineReminder.copy(enabled = false)
+                HeartReminders.save(context, HeartReminders.TYPE_MEDICINE, medicineReminder)
+            }
         }
     }
 
@@ -1084,6 +1095,34 @@ private fun NotificationDialog(onDismiss: () -> Unit) {
                         colors = SwitchDefaults.colors(checkedTrackColor = OceanBlue)
                     )
                 }
+
+                Spacer(modifier = Modifier.height(20.dp))
+                Text(text = "Tim mạch", fontWeight = FontWeight.Bold, color = TextSecondary, fontSize = 13.sp)
+                Spacer(modifier = Modifier.height(8.dp))
+
+                HeartReminderRow(
+                    label = "Nhắc đo huyết áp",
+                    setting = bpReminder,
+                    onChange = { newSetting ->
+                        if (newSetting.enabled && !bpReminder.enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        bpReminder = newSetting
+                        HeartReminders.save(context, HeartReminders.TYPE_BP, newSetting)
+                    }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                HeartReminderRow(
+                    label = "Nhắc uống thuốc",
+                    setting = medicineReminder,
+                    onChange = { newSetting ->
+                        if (newSetting.enabled && !medicineReminder.enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        medicineReminder = newSetting
+                        HeartReminders.save(context, HeartReminders.TYPE_MEDICINE, newSetting)
+                    }
+                )
 
                 Spacer(modifier = Modifier.height(24.dp))
 
@@ -1354,5 +1393,41 @@ private fun getTimeAgo(timestamp: Long): String {
         hours < 24 -> "$hours giờ trước"
         days < 7 -> "$days ngày trước"
         else -> "Lâu rồi"
+    }
+}
+
+/** Một dòng nhắc nhở hằng ngày: tên, giờ (bấm để đổi) và công tắc bật/tắt. */
+@Composable
+private fun HeartReminderRow(
+    label: String,
+    setting: HeartReminders.Setting,
+    onChange: (HeartReminders.Setting) -> Unit
+) {
+    val context = LocalContext.current
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = label, fontWeight = FontWeight.Medium)
+            Text(
+                text = "Mỗi ngày lúc ${HeartReminders.format(setting.hour, setting.minute)} · đổi giờ",
+                color = OceanBlue,
+                fontSize = 13.sp,
+                modifier = Modifier.clickable {
+                    android.app.TimePickerDialog(
+                        context,
+                        { _, h, m -> onChange(setting.copy(hour = h, minute = m)) },
+                        setting.hour, setting.minute, true
+                    ).show()
+                }
+            )
+        }
+        Switch(
+            checked = setting.enabled,
+            onCheckedChange = { onChange(setting.copy(enabled = it)) },
+            colors = SwitchDefaults.colors(checkedTrackColor = OceanBlue)
+        )
     }
 }

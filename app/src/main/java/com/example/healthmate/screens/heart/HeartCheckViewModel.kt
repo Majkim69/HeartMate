@@ -159,7 +159,7 @@ class HeartCheckViewModel(application: Application) : AndroidViewModel(applicati
             try {
                 val docs = checksCol(uid)
                     .orderBy("timestamp", Query.Direction.DESCENDING)
-                    .limit(10)
+                    .limit(30)   // đủ cho biểu đồ xu hướng
                     .get().await().documents
                 _history.value = docs.map { d ->
                     HeartCheckRecord(

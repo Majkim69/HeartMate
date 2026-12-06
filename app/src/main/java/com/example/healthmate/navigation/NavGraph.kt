@@ -34,7 +34,9 @@ import androidx.navigation.compose.composable
 import com.example.healthmate.screens.activeworkout.ActiveWorkoutScreen
 import com.example.healthmate.screens.activeworkout.ActiveWorkoutViewModel
 import com.example.healthmate.screens.admin.AdminScreen
+import com.example.healthmate.screens.bloodpressure.BloodPressureScreen
 import com.example.healthmate.screens.heart.HeartCheckScreen
+import com.example.healthmate.screens.heartrate.HeartRateScreen
 import com.example.healthmate.screens.home.HomeScreen
 import com.example.healthmate.screens.home.HomeViewModel
 import com.example.healthmate.screens.login.LoginScreen
@@ -216,8 +218,20 @@ fun AppNavGraph(
                         restoreState = true
                     }
                 },
-                onOpenHeartCheck = { navController.navigate(Screen.HeartCheck.route) }
+                onOpenHeartCheck = { navController.navigate(Screen.HeartCheck.route) },
+                onOpenHeartRate = { navController.navigate(Screen.HeartRate.route) },
+                onOpenBloodPressure = { navController.navigate(Screen.BloodPressure.route) }
             )
+        }
+
+        /* ── Heart rate (camera PPG / manual) ─────────────────────── */
+        composable(Screen.HeartRate.route) {
+            HeartRateScreen(onBack = { navController.popBackStack() })
+        }
+
+        /* ── Blood pressure diary ─────────────────────────────────── */
+        composable(Screen.BloodPressure.route) {
+            BloodPressureScreen(onBack = { navController.popBackStack() })
         }
 
         /* ── Heart disease prediction (ML) ─────────────────────────── */

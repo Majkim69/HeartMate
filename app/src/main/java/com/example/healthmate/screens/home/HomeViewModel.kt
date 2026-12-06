@@ -7,7 +7,11 @@ import com.example.healthmate.BuildConfig
 import com.example.healthmate.ai.FitnessClassifier
 import com.example.healthmate.ai.HealthAdvice
 import com.example.healthmate.ai.HealthExpertSystem
+import com.example.healthmate.data.BloodPressureRecord
 import com.example.healthmate.data.FirestoreRepository
+import com.example.healthmate.data.HeartCheckSummary
+import com.example.healthmate.data.HeartRateRecord
+import com.example.healthmate.data.HeartRepository
 import com.example.healthmate.data.await
 import com.example.healthmate.data.model.WorkoutHistoryEntry
 import com.example.healthmate.sensors.StepCounterManager
@@ -16,7 +20,6 @@ import com.google.ai.client.generativeai.type.content
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,7 +27,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlin.random.Random
 
 data class ChatMessage(
     val text: String,
@@ -300,6 +302,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         // This guarantees _photoUrl is populated on every startup path,
         // including cold start when the Splash route navigates before fetch completes.
         fetchUserProfile()
+        refreshHeartData()
         viewModelScope.launch {
             try {
                 val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return@launch
@@ -474,19 +477,39 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     /* ════════════════════════════════════════════════════════════════════
-     *  HEART RATE (simulated)
+     *  HEART HEALTH — dữ liệu thật từ Firestore (đo nhịp tim, huyết áp, dự đoán)
      * ════════════════════════════════════════════════════════════════════ */
 
-    private val _heartRate = MutableStateFlow(72)
-    val heartRate: StateFlow<Int> = _heartRate.asStateFlow()
+    private val _lastHeartRate = MutableStateFlow<HeartRateRecord?>(null)
+    /** Lần đo nhịp tim gần nhất (camera hoặc tự nhập), null nếu chưa đo. */
+    val lastHeartRate: StateFlow<HeartRateRecord?> = _lastHeartRate.asStateFlow()
+
+    private val _heartSummary = MutableStateFlow<HeartCheckSummary?>(null)
+    /** Lần dự đoán nguy cơ gần nhất + lần trước để so xu hướng. */
+    val heartSummary: StateFlow<HeartCheckSummary?> = _heartSummary.asStateFlow()
+
+    private val _lastBloodPressure = MutableStateFlow<BloodPressureRecord?>(null)
+    /** Lần ghi nhật ký huyết áp gần nhất. */
+    val lastBloodPressure: StateFlow<BloodPressureRecord?> = _lastBloodPressure.asStateFlow()
+
+    /** Tải lại các chỉ số tim mạch (gọi khi mở trang chủ / quay lại từ màn đo). */
+    fun refreshHeartData() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        viewModelScope.launch {
+            try { _lastHeartRate.value = HeartRepository.getRecentHeartRates(uid, 1).firstOrNull() }
+            catch (e: Exception) { e.printStackTrace() }
+        }
+        viewModelScope.launch {
+            try { _heartSummary.value = HeartRepository.getHeartCheckSummary(uid) }
+            catch (e: Exception) { e.printStackTrace() }
+        }
+        viewModelScope.launch {
+            try { _lastBloodPressure.value = HeartRepository.getLatestBloodPressure(uid) }
+            catch (e: Exception) { e.printStackTrace() }
+        }
+    }
 
     init {
-        viewModelScope.launch {
-            while (true) {
-                delay(4_000)
-                _heartRate.value = Random.nextInt(71, 79)
-            }
-        }
         // Step badge — evaluated in ViewModel, NOT in UI composition
         viewModelScope.launch {
             steps.collect { s ->
@@ -539,7 +562,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         _completedWorkoutsToday.value = emptySet(); _workoutHistoryEntries.value = emptyList()
         _energyChartValues.value = List(7) { 0 }; _energyComparisonText.value = ""; _totalWorkouts.value = 0
         _totalCaloriesBurnedLifetime.value = 0; _streak.value = 0
-        _weightKg.value = 0.0; _heightCm.value = 0.0; _heartRate.value = 72
+        _weightKg.value = 0.0; _heightCm.value = 0.0
+        _lastHeartRate.value = null; _heartSummary.value = null; _lastBloodPressure.value = null
         _fitnessLevel.value = 1; _age.value = DEFAULT_AGE
         _workoutsTodayCount.value = 0; _role.value = "user"
         _unlockedBadgeNames.value = emptySet()

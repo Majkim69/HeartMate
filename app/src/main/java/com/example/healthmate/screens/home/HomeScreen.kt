@@ -64,12 +64,16 @@ import com.example.healthmate.ui.theme.OceanBlueLight
 fun HomeScreen(
     viewModel: HomeViewModel,
     onQuickWorkout: (Int) -> Unit = {},
-    onOpenHeartCheck: () -> Unit = {}
+    onOpenHeartCheck: () -> Unit = {},
+    onOpenHeartRate: () -> Unit = {},
+    onOpenBloodPressure: () -> Unit = {}
 ) {
     val steps by viewModel.steps.collectAsStateWithLifecycle()
     val advice by viewModel.advice.collectAsStateWithLifecycle()
     val waterCups by viewModel.waterCups.collectAsStateWithLifecycle()
-    val heartRate by viewModel.heartRate.collectAsStateWithLifecycle()
+    val lastHeartRate by viewModel.lastHeartRate.collectAsStateWithLifecycle()
+    val heartSummary by viewModel.heartSummary.collectAsStateWithLifecycle()
+    val lastBloodPressure by viewModel.lastBloodPressure.collectAsStateWithLifecycle()
     val caloriesBurned by viewModel.caloriesBurned.collectAsStateWithLifecycle()
     val userName by viewModel.userName.collectAsStateWithLifecycle()
     val streak by viewModel.streak.collectAsStateWithLifecycle()
@@ -148,6 +152,18 @@ fun HomeScreen(
             }
         }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        /* ── Heart health hub ──────────────────────────────────────── */
+        HeartHealthCard(
+            summary = heartSummary,
+            lastBloodPressure = lastBloodPressure,
+            lastHeartRate = lastHeartRate,
+            onOpenHeartCheck = onOpenHeartCheck,
+            onOpenBloodPressure = onOpenBloodPressure,
+            onOpenHeartRate = onOpenHeartRate
+        )
+
         Spacer(modifier = Modifier.height(20.dp))
 
         /* ── Summary section title ─────────────────────────────────── */
@@ -186,10 +202,10 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             StatBubblyCard(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).clickable(onClick = onOpenHeartRate),
                 icon = Icons.Default.Favorite,
                 label = stringResource(R.string.home_heart_rate),
-                value = "$heartRate bpm",
+                value = lastHeartRate?.let { "${it.bpm} bpm" } ?: "Đo ngay",
                 gradientColors = listOf(CoralAccent, CoralAccent.copy(alpha = 0.7f))
             )
             WaterBubblyCard(
@@ -251,51 +267,7 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        /* ── Heart disease risk prediction entry (ML) ──────────────── */
-        BubblyCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onOpenHeartCheck),
-            surfaceColor = CoralAccent,
-            shadowColor = CoralDark,
-            cornerRadius = 20.dp,
-            shadowHeight = 5.dp
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.MonitorHeart,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(36.dp)
-                )
-                Spacer(modifier = Modifier.width(14.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.home_heart_check_title),
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
-                    Text(
-                        text = stringResource(R.string.home_heart_check_subtitle),
-                        color = Color.White.copy(alpha = 0.9f),
-                        fontSize = 13.sp
-                    )
-                }
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = Color.White
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         /* ── Quick-workout chips ───────────────────────────────────── */
         Text(
