@@ -91,6 +91,7 @@ fun HeartRateScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val history by viewModel.history.collectAsStateWithLifecycle()
     val saved by viewModel.saved.collectAsStateWithLifecycle()
+    val saveError by viewModel.error.collectAsStateWithLifecycle()
 
     var hasCamera by remember {
         mutableStateOf(
@@ -172,6 +173,11 @@ fun HeartRateScreen(
         if (state.phase == MeasurePhase.DONE && state.resultBpm != null) {
             Spacer(Modifier.height(16.dp))
             ResultCard(state.resultBpm!!)
+        }
+
+        saveError?.let {
+            Spacer(Modifier.height(12.dp))
+            Text(it, color = CoralDark, fontSize = 13.sp, textAlign = TextAlign.Center)
         }
 
         Spacer(Modifier.height(24.dp))

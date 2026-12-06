@@ -2,6 +2,7 @@ package com.example.healthmate.data
 
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
@@ -38,6 +39,20 @@ data class RiskPoint(
     val probability: Float,
     val timestamp: Long
 )
+
+/** Câu báo lỗi dễ hiểu cho người dùng khi đọc/ghi Firestore thất bại. */
+fun saveErrorMessage(e: Exception): String {
+    val code = (e as? FirebaseFirestoreException)?.code
+    return when (code) {
+        FirebaseFirestoreException.Code.PERMISSION_DENIED ->
+            "Không có quyền lưu dữ liệu (Firestore rules chưa cho phép). Hãy cập nhật rules trên Firebase Console."
+        FirebaseFirestoreException.Code.UNAVAILABLE ->
+            "Mất kết nối tới máy chủ. Kiểm tra mạng rồi thử lại."
+        FirebaseFirestoreException.Code.UNAUTHENTICATED ->
+            "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại."
+        else -> "Lưu thất bại: ${e.localizedMessage ?: "lỗi không xác định"}"
+    }
+}
 
 /**
  * Đọc/ghi dữ liệu tim mạch trên Firestore:

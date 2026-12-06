@@ -42,6 +42,10 @@ class HeartRateViewModel : ViewModel() {
     /** true sau khi lưu thành công một kết quả (màn hình dùng để báo / quay lại). */
     val saved: StateFlow<Boolean> = _saved.asStateFlow()
 
+    private val _error = MutableStateFlow<String?>(null)
+    /** Thông báo lỗi khi lưu thất bại (hiển thị trên màn hình). */
+    val error: StateFlow<String?> = _error.asStateFlow()
+
     private var measureStartMs = 0L
     private var lastEstimateMs = 0L
     private var frameCount = 0
@@ -121,7 +125,12 @@ class HeartRateViewModel : ViewModel() {
     }
 
     fun saveResult(bpm: Int, source: String) {
-        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        val uid = FirebaseAuth.getInstance().currentUser?.uid
+        if (uid == null) {
+            _error.value = "Bạn chưa đăng nhập nên không thể lưu kết quả."
+            return
+        }
+        _error.value = null
         viewModelScope.launch {
             try {
                 HeartRepository.saveHeartRate(uid, bpm, source)
@@ -130,6 +139,7 @@ class HeartRateViewModel : ViewModel() {
                 loadHistory()
             } catch (e: Exception) {
                 e.printStackTrace()
+                _error.value = saveErrorMessage(e)
             }
         }
     }

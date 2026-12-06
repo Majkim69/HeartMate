@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.healthmate.ai.HeartMetrics
 import com.example.healthmate.data.BloodPressureRecord
 import com.example.healthmate.data.HeartRepository
+import com.example.healthmate.data.saveErrorMessage
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,7 +53,7 @@ class BloodPressureViewModel : ViewModel() {
                 _state.update { it.copy(records = list, isLoading = false) }
             } catch (e: Exception) {
                 e.printStackTrace()
-                _state.update { it.copy(isLoading = false, error = "Không tải được nhật ký. Kiểm tra kết nối mạng.") }
+                _state.update { it.copy(isLoading = false, error = saveErrorMessage(e).replace("lưu", "tải").replace("Lưu", "Tải")) }
             }
         }
     }
@@ -60,9 +61,12 @@ class BloodPressureViewModel : ViewModel() {
     /** @return true nếu dữ liệu hợp lệ và bắt đầu lưu. */
     fun add(systolic: Int, diastolic: Int, pulse: Int?): Boolean {
         if (!isValid(systolic, diastolic, pulse)) return false
-        val uid = uid ?: return false
+        val uid = uid ?: run {
+            _state.update { it.copy(error = "Bạn chưa đăng nhập nên không thể lưu.") }
+            return false
+        }
         viewModelScope.launch {
-            _state.update { it.copy(isSaving = true) }
+            _state.update { it.copy(isSaving = true, error = null) }
             try {
                 HeartRepository.saveBloodPressure(uid, systolic, diastolic, pulse)
                 _state.update {
@@ -75,7 +79,7 @@ class BloodPressureViewModel : ViewModel() {
                 load()
             } catch (e: Exception) {
                 e.printStackTrace()
-                _state.update { it.copy(isSaving = false, error = "Lưu thất bại, thử lại sau.") }
+                _state.update { it.copy(isSaving = false, error = saveErrorMessage(e)) }
             }
         }
         return true

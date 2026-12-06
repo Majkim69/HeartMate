@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// Firestore rules cho HeartMate.
+// Dán toàn bộ file này vào Firebase Console → Firestore Database → Rules → Publish.
+//
+// - Mỗi người chỉ đọc/ghi dữ liệu của chính mình: users/{uid} và mọi nhánh con
+//   (daily_records, workout_history, heart_checks, heart_rates, blood_pressure…).
+// - Admin (users/{uid}.role == "admin") xem danh sách người dùng, khóa/mở khóa
+//   và xóa tài khoản trong màn Admin.
+// - Người dùng thường KHÔNG tự đổi được role / disabled của mình.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return signedIn() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'user') == 'admin';
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      // Tạo hồ sơ lúc đăng ký: chỉ được tự cho mình role "user"
+      allow create: if isOwner(uid) &&
+        request.resource.data.get('role', 'user') == 'user';
+
+      // Chủ tài khoản sửa hồ sơ, trừ role và disabled; admin sửa được tất cả
+      allow update: if isAdmin() ||
+        (isOwner(uid) &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'disabled']));
+
+      allow delete: if isAdmin();
+
+      // Mọi nhánh con: heart_rates, blood_pressure, heart_checks, daily_records…
+      match /{subcollection}/{document=**} {
+        allow read, write: if isOwner(uid);
+        allow read, delete: if isAdmin();
+      }
+    }
+  }
+}
