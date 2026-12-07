@@ -247,6 +247,8 @@ fun AppNavGraph(
 
         /* ── Workout ───────────────────────────────────────────────── */
         composable(Screen.Workout.route) { _ ->
+            // Cập nhật chỉ số tim mạch mỗi khi mở tab
+            LaunchedEffect(Unit) { homeViewModel.refreshHeartData() }
             WorkoutScreen(
                 onStartWorkout = { name, duration, calories, exerciseId ->
                     navController.navigate(
@@ -254,6 +256,11 @@ fun AppNavGraph(
                     )
                 },
                 completedIdsFlow = homeViewModel.completedWorkoutsToday,
+                heartProfileFlow = homeViewModel.heartProfile,
+                historyFlow = homeViewModel.workoutHistoryEntries,
+                onOpenHeartRate = { navController.navigate(Screen.HeartRate.route) },
+                onOpenBloodPressure = { navController.navigate(Screen.BloodPressure.route) },
+                onOpenHeartCheck = { navController.navigate(Screen.HeartCheck.route) },
                 viewModel = workoutViewModel
             )
         }

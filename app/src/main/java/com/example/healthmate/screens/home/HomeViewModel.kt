@@ -7,6 +7,7 @@ import com.example.healthmate.BuildConfig
 import com.example.healthmate.ai.FitnessClassifier
 import com.example.healthmate.ai.HealthAdvice
 import com.example.healthmate.ai.HealthExpertSystem
+import com.example.healthmate.ai.HeartProfile
 import com.example.healthmate.data.BloodPressureRecord
 import com.example.healthmate.data.FirestoreRepository
 import com.example.healthmate.data.HeartCheckSummary
@@ -491,6 +492,22 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val _lastBloodPressure = MutableStateFlow<BloodPressureRecord?>(null)
     /** Lần ghi nhật ký huyết áp gần nhất. */
     val lastBloodPressure: StateFlow<BloodPressureRecord?> = _lastBloodPressure.asStateFlow()
+
+    /**
+     * Hồ sơ tim mạch tổng hợp cho màn Luyện tập: huyết áp lấy lần mới nhất giữa
+     * nhật ký huyết áp và lần dự đoán nguy cơ.
+     */
+    val heartProfile: StateFlow<HeartProfile> =
+        combine(_lastHeartRate, _heartSummary, _lastBloodPressure) { hr, summary, bp ->
+            val bpFromDiary = bp != null && (summary == null || bp.timestamp >= summary.timestamp)
+            HeartProfile(
+                age = summary?.age,
+                restingHeartRate = hr?.bpm,
+                systolic = if (bpFromDiary) bp?.systolic else summary?.systolic?.takeIf { it > 0 },
+                diastolic = if (bpFromDiary) bp?.diastolic else summary?.diastolic?.takeIf { it > 0 },
+                riskProbability = summary?.probability
+            )
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, HeartProfile())
 
     /** Tải lại các chỉ số tim mạch (gọi khi mở trang chủ / quay lại từ màn đo). */
     fun refreshHeartData() {

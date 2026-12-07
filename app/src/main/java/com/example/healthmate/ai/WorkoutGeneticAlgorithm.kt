@@ -53,7 +53,11 @@ data class WorkoutPlan(
  * Nhận vào [targetCalories] — mục tiêu calo mà người dùng muốn đạt được.
  * Trả về một [WorkoutPlan] tối ưu nhất sau nhiều thế hệ tiến hóa.
  */
-class WorkoutGeneticAlgorithm(private val targetCalories: Int) {
+class WorkoutGeneticAlgorithm(
+        private val targetCalories: Int,
+        /** Chỉ dùng các bài có id trong tập này (lọc theo mức an toàn tim mạch). null = tất cả. */
+        allowedIds: Set<String>? = null
+    ) {
 
     /* ─────────────────────────────────────────────────────────────────
      *  BƯỚC 0: KHO BÀI TẬP (Exercise Pool)
@@ -62,7 +66,7 @@ class WorkoutGeneticAlgorithm(private val targetCalories: Int) {
      *  có thể chọn từ đó để xây dựng lịch tập.
      *  Mỗi bài tập có tên tiếng Việt và số calo ước tính.
      * ───────────────────────────────────────────────────────────────── */
-    private val exercisePool = listOf(
+    private val fullPool = listOf(
         // Beginner
         Exercise("yoga",              "Yoga thư giãn",            150, 45),
         Exercise("stretch",           "Kéo giãn thả lỏng",        80, 15),
@@ -79,6 +83,11 @@ class WorkoutGeneticAlgorithm(private val targetCalories: Int) {
         Exercise("crossfit",          "CrossFit cực đỉnh",        350, 25),
         Exercise("boxing",            "Boxing tung đấm",          300, 20)
     )
+
+    /** Kho bài tập thực sự dùng: đã lọc theo cường độ phù hợp với tim mạch người dùng. */
+    private val exercisePool: List<Exercise> =
+        if (allowedIds == null) fullPool
+        else fullPool.filter { it.id in allowedIds }.ifEmpty { fullPool }
 
     /* ── Các tham số của thuật toán di truyền ──────────────────────── */
 

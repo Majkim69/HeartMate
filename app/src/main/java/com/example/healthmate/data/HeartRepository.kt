@@ -20,7 +20,8 @@ data class HeartCheckSummary(
     val previousProbability: Float?,
     val systolic: Int,
     val diastolic: Int,
-    val timestamp: Long
+    val timestamp: Long,
+    val age: Int? = null
 )
 
 /** Một lần đo huyết áp trong nhật ký. [pulse] có thể trống nếu máy đo không ghi mạch. */
@@ -87,7 +88,8 @@ object HeartRepository {
             previousProbability = docs.getOrNull(1)?.getDouble("probability")?.toFloat(),
             systolic = (latest.getLong("systolic") ?: 0L).toInt(),
             diastolic = (latest.getLong("diastolic") ?: 0L).toInt(),
-            timestamp = latest.getTimestamp("timestamp")?.toDate()?.time ?: System.currentTimeMillis()
+            timestamp = latest.getTimestamp("timestamp")?.toDate()?.time ?: System.currentTimeMillis(),
+            age = latest.getLong("age")?.toInt()
         )
     }
 
