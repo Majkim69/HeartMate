@@ -317,7 +317,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                 val weekRecords = FirestoreRepository.getCurrentWeekRecords(uid)
                 _energyChartValues.value = weekRecords.map { it.caloriesBurnedToday }
                 // Compute day-over-day comparison
-                val todayIdx = java.time.LocalDate.now().dayOfWeek.value - 1 // 0=Mon, 6=Sun
+                val todayIdx = (java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_WEEK) + 5) % 7 // 0=Mon, 6=Sun
                 val todayCal = weekRecords.getOrNull(todayIdx)?.caloriesBurnedToday ?: 0
                 val yesterdayCal = weekRecords.getOrNull(todayIdx - 1)?.caloriesBurnedToday ?: 0
                 _energyComparisonText.value = when {
