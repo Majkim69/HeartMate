@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.healthmate.ai.PpgProcessor
 import com.example.healthmate.data.HeartRateRecord
 import com.example.healthmate.data.HeartRepository
+import com.example.healthmate.data.saveErrorMessage
 import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
