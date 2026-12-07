@@ -158,5 +158,4 @@
 
     <!-- ═══ Google Sign-In ═══ -->
     <string name="login_google_button">Đăng nhập với Google</string>
-    <string name="default_web_client_id" translatable="false">255569319564-dc6g48ecrhjnnqr3jt0lsrjuk57bsimm.apps.googleusercontent.com</string>
 </resources>
