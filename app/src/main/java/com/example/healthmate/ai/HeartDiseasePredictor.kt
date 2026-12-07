@@ -52,10 +52,10 @@ class HeartDiseasePredictor(context: Context) {
 
     // Tham số StandardScaler sinh ra từ notebook (ml/export/heart_model_meta.json)
     private val mean = floatArrayOf(
-        53.321413f, 1.356439f, 164.415343f, 74.503705f, 27.594734f, 127.051911f, 81.395135f, 1.385669f, 1.239036f, 0.09337f, 0.055717f, 0.798694f
+        53.273472f, 1.349532f, 164.448256f, 74.108643f, 27.437488f, 126.641107f, 81.288637f, 1.367817f, 1.226628f, 0.088341f, 0.054034f, 0.802131f
     )
     private val std = floatArrayOf(
-        6.803506f, 0.478947f, 7.972454f, 14.446187f, 5.25216f, 17.010025f, 9.612828f, 0.692599f, 0.58558f, 0.29095f, 0.229374f, 0.400976f
+        6.759229f, 0.476822f, 7.864086f, 14.210414f, 5.167606f, 16.620777f, 9.391825f, 0.680901f, 0.572529f, 0.283790f, 0.226084f, 0.398393f
     )
 
     val isReady: Boolean get() = interpreter != null

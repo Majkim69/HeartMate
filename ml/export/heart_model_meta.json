@@ -14,32 +14,32 @@
     "active"
   ],
   "mean": [
-    53.321413,
-    1.356439,
-    164.415343,
-    74.503705,
-    27.594734,
-    127.051911,
-    81.395135,
-    1.385669,
-    1.239036,
-    0.09337,
-    0.055717,
-    0.798694
+    53.273472,
+    1.349532,
+    164.448256,
+    74.108643,
+    27.437488,
+    126.641107,
+    81.288637,
+    1.367817,
+    1.226628,
+    0.088341,
+    0.054034,
+    0.802131
   ],
   "std": [
-    6.803506,
-    0.478947,
-    7.972454,
-    14.446187,
-    5.25216,
-    17.010025,
-    9.612828,
-    0.692599,
-    0.58558,
-    0.29095,
-    0.229374,
-    0.400976
+    6.759229,
+    0.476822,
+    7.864086,
+    14.210414,
+    5.167606,
+    16.620777,
+    9.391825,
+    0.680901,
+    0.572529,
+    0.28379,
+    0.226084,
+    0.398393
   ],
   "threshold": 0.5,
   "encoding": {
@@ -47,60 +47,23 @@
     "cholesterol/gluc": "1=bình thường, 2=cao, 3=rất cao",
     "smoke/alco/active": "0=không, 1=có"
   },
+  "rows_after_cleaning": 68499,
   "test_metrics": [
     {
-      "Model": "XGBoost",
-      "CV ROC-AUC": 0.7976,
-      "Accuracy": 0.7333,
-      "Precision": 0.7525,
-      "Recall": 0.7086,
-      "F1": 0.7299,
-      "ROC-AUC": 0.8003
+      "Mô hình": "Logistic Regression",
+      "Accuracy": 0.7281,
+      "Precision": 0.7534,
+      "Recall": 0.6695,
+      "F1": 0.709,
+      "ROC-AUC": 0.7961
     },
     {
-      "Model": "Random Forest",
-      "CV ROC-AUC": 0.7962,
-      "Accuracy": 0.7328,
-      "Precision": 0.7586,
-      "Recall": 0.6963,
-      "F1": 0.7261,
-      "ROC-AUC": 0.7993
-    },
-    {
-      "Model": "MLP (Keras)",
-      "CV ROC-AUC": NaN,
-      "Accuracy": 0.7337,
-      "Precision": 0.7573,
-      "Recall": 0.7012,
-      "F1": 0.7282,
-      "ROC-AUC": 0.7992
-    },
-    {
-      "Model": "Decision Tree",
-      "CV ROC-AUC": 0.7891,
-      "Accuracy": 0.7303,
-      "Precision": 0.7557,
-      "Recall": 0.6944,
-      "F1": 0.7237,
-      "ROC-AUC": 0.7929
-    },
-    {
-      "Model": "Logistic Regression",
-      "CV ROC-AUC": 0.7883,
-      "Accuracy": 0.7264,
-      "Precision": 0.7533,
-      "Recall": 0.6871,
-      "F1": 0.7187,
-      "ROC-AUC": 0.7905
-    },
-    {
-      "Model": "KNN (k=25)",
-      "CV ROC-AUC": 0.779,
-      "Accuracy": 0.7189,
-      "Precision": 0.7398,
-      "Recall": 0.6901,
-      "F1": 0.7141,
-      "ROC-AUC": 0.7788
+      "Mô hình": "MLP (Keras)",
+      "Accuracy": 0.7346,
+      "Precision": 0.7536,
+      "Recall": 0.6887,
+      "F1": 0.7197,
+      "ROC-AUC": 0.8045
     }
   ]
 }
